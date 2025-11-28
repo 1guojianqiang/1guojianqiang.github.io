@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>演讲稿生成 - 智能演讲助手</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2A5F9C',
+                        secondary: '#4ECDC4',
+                        warning: '#FF6B6B',
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans SC', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .nav-active {
+                @apply bg-primary/10 text-primary border-l-4 border-primary;
+            }
+            .section-card {
+                @apply bg-white rounded-lg shadow p-4 mb-4 hover:shadow-md transition-shadow;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- 顶部导航栏 -->
+    <header class="fixed top-0 left-0 right-0 bg-white shadow-sm z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-microphone-lines text-primary text-2xl"></i>
+                <h1 class="text-xl font-bold text-gray-800">演伴AI</h1>
+            </div>
+            <nav class="hidden md:flex gap-6">
+                <a href="index.html" class="text-gray-600 hover:text-primary px-3 py-2 rounded-md font-medium transition-colors">首页</a>
+                <a href="scene-config.html" class="text-gray-600 hover:text-primary px-3 py-2 rounded-md font-medium transition-colors">场景配置</a>
+                <a href="speech-generate.html" class="nav-active px-3 py-2 rounded-md font-medium">演讲稿生成</a>
+                <a href="digital-human.html" class="text-gray-600 hover:text-primary px-3 py-2 rounded-md font-medium transition-colors">数字人设置</a>
+                <a href="demo.html" class="text-gray-600 hover:text-primary px-3 py-2 rounded-md font-medium transition-colors">互动演示</a>
+                <a href="output.html" class="text-gray-600 hover:text-primary px-3 py-2 rounded-md font-medium transition-colors">输出管理</a>
+            </nav>
+            <button class="md:hidden text-gray-600" id="menuBtn">
+                <i class="fa-solid fa-bars text-xl"></i>
+            </button>
+        </div>
+        <!-- 移动端菜单 -->
+        <div class="md:hidden hidden bg-white border-t" id="mobileMenu">
+            <a href="index.html" class="block text-gray-600 hover:text-primary px-4 py-3 transition-colors">首页</a>
+            <a href="scene-config.html" class="block text-gray-600 hover:text-primary px-4 py-3 transition-colors">场景配置</a>
+            <a href="speech-generate.html" class="block nav-active px-4 py-3">演讲稿生成</a>
+            <a href="digital-human.html" class="block text-gray-600 hover:text-primary px-4 py-3 transition-colors">数字人设置</a>
+            <a href="demo.html" class="block text-gray-600 hover:text-primary px-4 py-3 transition-colors">互动演示</a>
+            <a href="output.html" class="block text-gray-600 hover:text-primary px-4 py-3 transition-colors">输出管理</a>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="container mx-auto px-4 pt-24 pb-16">
+        <div class="flex flex-col lg:flex-row gap-8">
+            <!-- 左侧演讲稿编辑区（占70%） -->
+            <div class="lg:w-7/10">
+                <!-- 顶部操作栏 -->
+                <div class="flex flex-wrap justify-between items-center mb-6 gap-4">
+                    <h2 class="text-2xl font-bold text-gray-800">2024年Q3部门业绩汇报 - 演讲稿</h2>
+                    <div class="flex gap-3">
+                        <button class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
+                            <i class="fa-solid fa-download mr-2"></i> 导出文档
+                        </button>
+                        <button class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">
+                            <i class="fa-solid fa-magic mr-2"></i> 智能润色
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 演讲稿内容区 -->
+                <div class="bg-white rounded-xl shadow p-6 mb-6">
+                    <!-- 开场部分 -->
+                    <div class="section-card">
+                        <div class="flex justify-between items-start mb-3">
+                            <h3 class="text-lg font-bold text-gray-800">一、开场问候</h3>
+                            <div class="flex gap-2">
+                                <button class="text-gray-400 hover:text-primary" title="添加互动节点">
+                                    <i class="fa-solid fa-comments"></i>
+                                </button>
+                                <button class="text-gray-400 hover:text-warning" title="删除段落">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <p class="text-gray-700 mb-3">各位领导、同事好！我是产品部的张明，今天向大家汇报2024年Q3部门业绩完成情况，以及Q4工作计划。本次汇报将围绕“业绩成果、核心举措、存在问题、未来规划”四个部分展开，预计时长15分钟，期间欢迎大家提问交流。</p>
+                        <div class="flex items-center text-sm text-gray-500">
+                            <i class="fa-solid fa-clock mr-2"></i> 预计朗读时间：1分30秒
+                        </div>
+                    </div>
+
+                    <!-- 业绩成果部分 -->
+                    <div class="section-card">
+                        <div class="flex justify-between items-start mb-3">
+                            <h3 class="text-lg font-bold text-gray-800">二、Q3业绩成果</h3>
+                            <div class="flex gap-2">
+                                <button class="text-gray-400 hover:text-primary" title="添加互动节点">
+                                    <i class="fa-solid fa-comments"></i>
+                                </button>
+                                <button class="text-gray-400 hover:text-warning" title="删除段落">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <p class="text-gray-700 mb-3">1. 核心指标完成情况：Q3部门总营收达1200万元，同比增长30%（数据来源：2024年Q3财务报表），超额完成季度目标10%；用户新增5万人，其中付费用户占比25%，较上季度提升5个百分点。</p>
+                        <p class="text-gray-700 mb-3">2. 重点项目进展：A产品V2.0版本于9月上线，上线后30天内用户留存率达65%，较V1.0提升20%；B产品商业化试点完成，单用户ARPU值达80元，验证了商业模式可行性。</p>
+                        <div class="flex items-center text-sm text-gray-500 mb-3">
+                            <i class="fa-solid fa-file-excel mr-2"></i> 关联数据：2024年Q3业绩数据.xlsx
+                        </div>
+                        <div class="flex items-center text-sm text-gray-500">
+                            <i class="fa-solid fa-clock mr-2"></i> 预计朗读时间：3分钟
+                        </div>
+                    </div>
+
+                    <!-- 互动节点示例 -->
+                    <div class="section-card border-l-4 border-secondary">
+                        <div class="flex justify-between items-start mb-3">
+                            <h3 class="text-lg font-bold text-gray-800">互动节点：听众提问</h3>
+                            <div class="flex gap-2">
+                                <button class="text-gray-400 hover:text-primary" title="编辑互动">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                <button class="text-gray-400 hover:text-warning" title="删除互动">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <p class="text-gray-700 mb-2"><span class="font-medium text-secondary">李总监（财务）：</span>Q3营收增长30%，主要来自哪些业务线？成本控制情况如何？</p>
+                        <p class="text-gray-700 mb-3"><span class="font-medium text-primary">演讲者回答：</span>营收增长主要来自A产品升级后的付费转化（贡献60%增长）和B产品试点（贡献30%增长）；成本方面，通过供应链优化，Q3综合成本下降5%，具体数据可参考财务报表第5页。</p>
+                        <div class="flex items-center text-sm text-gray-500">
+                            <i class="fa-solid fa-clock mr-2"></i> 预计互动时间：1分钟
+                        </div>
+                    </div>
+
+                    <!-- 编辑框（新增段落） -->
+                    <div class="bg-gray-50 rounded-lg p-4 border border-dashed border-gray-300 mt-6">
+                        <label class="block text-gray-700 mb-2">添加新段落</label>
+                        <textarea rows="3" placeholder="输入段落内容..." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none"></textarea>
+                        <div class="flex justify-end mt-3">
+                            <button class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">
+                                添加段落
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 底部操作按钮 -->
+                <div class="flex justify-between">
+                    <a href="scene-config.html" class="inline-block px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
+                        <i class="fa-solid fa-arrow-left ml-2"></i> 返回场景配置
+                    </a>
+                    <a href="digital-human.html" class="inline-block px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">
+                        下一步：数字人设置 <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 右侧辅助功能区（占30%，仅中大屏显示） -->
+            <div class="lg:w-3/10 hidden lg:block">
+                <div class="bg-white rounded-xl shadow p-6 sticky top-24 space-y-6">
+                    <!-- 演讲稿分析 -->
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">演讲稿分析</h3>
+                        <div class="space-y-3">
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="text-gray-600">内容完整度</span>
+                                    <span class="font-medium">85%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-primary h-2 rounded-full" style="width: 85%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="text-gray-600">数据引用率</span>
+                                    <span class="font-medium">92%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-primary h-2 rounded-full" style="width: 92%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="text-gray-600">互动节点数</span>
+                                    <span class="font-medium">2个</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-primary h-2 rounded-full" style="width: 60%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="text-gray-600">预计总时长</span>
+                                    <span class="font-medium">14分20秒</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-primary h-2 rounded-full" style="width: 95%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 智能建议 -->
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">智能建议</h3>
+                        <div class="space-y-3">
+                            <div class="p-3 bg-primary/5 rounded-lg border border-primary/20">
+                                <p class="text-sm text-gray-700">“Q3业绩成果”部分可添加竞品对比数据，增强说服力（可引用：行业竞品分析报告.pdf）</p>
+                            </div>
+                            <div class="p-3 bg-primary/5 rounded-lg border border-primary/20">
+                                <p class="text-sm text-gray-700">建议在“未来规划”部分添加风险应对方案，回应高管可能的疑问</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 段落导航 -->
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">段落导航</h3>
+                        <ul class="space-y-2">
+                            <li>
+                                <a href="#section1" class="block text-sm text-gray-700 hover:text-primary py-1">一、开场问候</a>
+                            </li>
+                            <li>
+                                <a href="#section2" class="block text-sm text-gray-700 hover:text-primary py-1">二、Q3业绩成果</a>
+                            </li>
+                            <li>
+                                <a href="#section3" class="block text-sm text-gray-700 hover:text-primary py-1">三、核心举措</a>
+                            </li>
+                            <li>
+                                <a href="#section4" class="block text-sm text-gray-700 hover:text-primary py-1">四、存在问题</a>
+                            </li>
+                            <li>
+                                <a href="#section5" class="block text-sm text-gray-700 hover:text-primary py-1">五、Q4规划</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-gray-800 text-white py-8">
+        <div class="container mx-auto px-4 text-center text-gray-400">
+            <p>© 2025 智能演讲助手 | 支持工作汇报、学术答辩、产品发布等场景</p>
+        </div>
+    </footer>
+
+    <!-- 移动端菜单交互 -->
+    <script>
+        document.getElementById('menuBtn').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            mobileMenu.classList.toggle('hidden');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数字人设置 - 智能演讲助手</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2A5F9C',
+                        secondary: '#4ECDC4',
+                        warning: '#FF6B6B',
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans SC', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .nav-active {
+                @apply bg-primary/10 text-primary border-l-4 border-primary;
+            }
+            .tab-active {
+                @apply border-b-2 border-primary text-primary font-medium;
+            }
+            .action-btn {
+                @apply w-full py-2 rounded-lg text-sm font-medium transition-all;
+            }
+            .action-btn-active {
+                @apply bg-primary/10 text-primary border border-primary/30;
+            }
+            .action-btn-inactive {
+                @apply bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- 顶部导航栏 -->
+    <header class="fixed top-0 left-0 right-0 bg-white shadow-sm z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-microphone-lines text-primary text-2xl"></i>
+                <h1 class="text-xl font-bold text-gray-800">演伴AI</h1>
+            </div>
+            <nav class="hidden md:flex gap-6">
+                <a href="index.html" class="text-gray-600 hover:text-primary px-3 py-2 rounded-md font-medium transition-colors">首页</a>
+                <a href="scene-config.html" class="text-gray-600 hover:text-primary px-3 py-2 rounded-md font-medium transition-colors">场景配置</a>
+                <a href="speech-generate.html" class="text-gray-600 hover:text-primary px-3 py-2 rounded-md font-medium transition-colors">演讲稿生成</a>
+                <a href="digital-human.html" class="nav-active px-3 py-2 rounded-md font-medium">数字人设置</a>
+                <a href="demo.html" class="text-gray-600 hover:text-primary px-3 py-2 rounded-md font-medium transition-colors">互动演示</a>
+                <a href="output.html" class="text-gray-600 hover:text-primary px-3 py-2 rounded-md font-medium transition-colors">输出管理</a>
+            </nav>
+            <button class="md:hidden text-gray-600" id="menuBtn">
+                <i class="fa-solid fa-bars text-xl"></i>
+            </button>
+        </div>
+        <!-- 移动端菜单 -->
+        <div class="md:hidden hidden bg-white border-t" id="mobileMenu">
+            <a href="index.html" class="block text-gray-600 hover:text-primary px-4 py-3 transition-colors">首页</a>
+            <a href="scene-config.html" class="block text-gray-600 hover:text-primary px-4 py-3 transition-colors">场景配置</a>
+            <a href="speech-generate.html" class="block text-gray-600 hover:text-primary px-4 py-3 transition-colors">演讲稿生成</a>
+            <a href="digital-human.html" class="block nav-active px-4 py-3">数字人设置</a>
+            <a href="demo.html" class="block text-gray-600 hover:text-primary px-4 py-3 transition-colors">互动演示</a>
+            <a href="output.html" class="block text-gray-600 hover:text-primary px-4 py-3 transition-colors">输出管理</a>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="container mx-auto px-4 pt-24 pb-16">
+        <div class="flex flex-col lg:flex-row gap-8">
+            <!-- 左侧设置区（占70%） -->
+            <div class="lg:w-7/10">
+                <!-- 标签页导航 -->
+                <div class="border-b border-gray-200 mb-6">
+                    <ul class="flex flex-wrap -mb-px" id="tabList">
+                        <li>
+                            <button class="text-gray-500 hover:text-gray-700 py-4 px-4 text-sm" data-tab="audience">听众数字人</button>
+                        </li>
+                    </ul>
+                </div>
+
+                
+                <!-- 听众数字人设置（默认隐藏） -->
+                <div class="tab-content" id="audienceTab">
+                    <div class="bg-white rounded-xl shadow p-6 mb-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-6">听众数字人列表（3人）</h3>
+                        
+                        <!-- 听众1：张总（高管） -->
+                        <div class="mb-8 pb-6 border-b border-gray-100">
+                            <div class="flex flex-col md:flex-row gap-6">
+                                <div class="md:w-1/4">
+                                    <div class="bg-gray-100 rounded-lg overflow-hidden aspect-square max-w-xs mx-auto md:mx-0">
+                                        <img src="数字人1.jpg" alt="张总（高管）" class="w-full h-full object-cover">
+                                    </div>
+                                    <h4 class="text-center md:text-left mt-3 font-medium text-gray-800">张总（高管）</h4>
+                                    <p class="text-center md:text-left text-sm text-gray-500">关注战略方向</p>
+                                </div>
+                                
+                                <div class="md:w-3/4">
+                                    <h4 class="font-medium text-gray-800 mb-3">微表情触发设置</h4>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                                        <div class="border border-gray-200 rounded-lg p-3">
+                                            <p class="text-sm font-medium text-gray-700 mb-2">听到战略目标时</p>
+                                            <div class="flex gap-2">
+                                                <button class="action-btn action-btn-active border text-xs py-1">
+                                                    <i class="fa-solid fa-head-side-nod mr-1"></i> 点头认可
+                                                </button>
+                                                <button class="action-btn action-btn-inactive border text-xs py-1">
+                                                    <i class="fa-solid fa-head-side-shake mr-1"></i> 皱眉质疑
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="border border-gray-200 rounded-lg p-3">
+                                            <p class="text-sm font-medium text-gray-700 mb-2">听到风险问题时</p>
+                                            <div class="flex gap-2">
+                                                <button class="action-btn action-btn-inactive border text-xs py-1">
+                                                    <i class="fa-solid fa-head-side-nod mr-1"></i> 点头认可
+                                                </button>
+                                                <button class="action-btn action-btn-active border text-xs py-1">
+                                                    <i class="fa-solid fa-head-side-shake mr-1"></i> 皱眉质疑
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <h4 class="font-medium text-gray-800 mb-3">提问设置</h4>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-sm text-gray-600 mb-1">提问概率</label>
+                                            <input type="range" min="0" max="100" value="70" class="w-full accent-primary">
+                                            <p class="text-xs text-gray-500 mt-1">70%（高频率提问）</p>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm text-gray-600 mb-1">预设问题示例</label>
+                                            <p class="text-sm text-gray-700">"Q4战略与公司整体规划如何匹配？"</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 听众2：李总监（财务） -->
+                        <div class="mb-8 pb-6 border-b border-gray-100">
+                            <div class="flex flex-col md:flex-row gap-6">
+                                <div class="md:w-1/4">
+                                    <div class="bg-gray-100 rounded-lg overflow-hidden aspect-square max-w-xs mx-auto md:mx-0">
+                                        <img src="数字人2.jpg" alt="李总监（财务）" class="w-full h-full object-cover">
+                                    </div>
+                                    <h4 class="text-center md:text-left mt-3 font-medium text-gray-800">李总监（财务）</h4>
+                                    <p class="text-center md:text-left text-sm text-gray-500">关注数据细节</p>
+                                </div>
+                                
+                                <div class="md:w-3/4">
+                                    <h4 class="font-medium text-gray-800 mb-3">微表情触发设置</h4>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                                        <div class="border border-gray-200 rounded-lg p-3">
+                                            <p class="text-sm font-medium text-gray-700 mb-2">听到成本下降时</p>
+                                            <div class="flex gap-2">
+                                                <button class="action-btn action-btn-active border text-xs py-1">
+                                                    <i class="fa-solid fa-smile mr-1"></i> 微笑满意
+                                                </button>
+                                                <button class="action-btn action-btn-inactive border text-xs py-1">
+                                                    <i class="fa-solid fa-meh mr-1"></i> 无表情
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="border border-gray-200 rounded-lg p-3">
+                                            <p class="text-sm font-medium text-gray-700 mb-2">听到预算超支时</p>
+                                            <div class="flex gap-2">
+                                                <button class="action-btn action-btn-inactive border text-xs py-1">
+                                                    <i class="fa-solid fa-smile mr-1"></i> 微笑满意
+                                                </button>
+                                                <button class="action-btn action-btn-active border text-xs py-1">
+                                                    <i class="fa-solid fa-frown mr-1"></i> 皱眉不满
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <h4 class="font-medium text-gray-800 mb-3">提问设置</h4>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-sm text-gray-600 mb-1">提问概率</label>
+                                            <input type="range" min="0" max="100" value="90" class="w-full accent-primary">
+                                            <p class="text-xs text-gray-500 mt-1">90%（极高频率提问）</p>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm text-gray-600 mb-1">预设问题示例</label>
+                                            <p class="text-sm text-gray-700">"成本下降5%的具体数据来源是什么？"</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 听众3：王经理（业务） -->
+                        <div>
+                            <div class="flex flex-col md:flex-row gap-6">
+                                <div class="md:w-1/4">
+                                    <div class="bg-gray-100 rounded-lg overflow-hidden aspect-square max-w-xs mx-auto md:mx-0">
+                                        <img src="数字人3.jpg" alt="王经理（业务）" class="w-full h-full object-cover">
+                                    </div>
+                                    <h4 class="text-center md:text-left mt-3 font-medium text-gray-800">王经理（业务）</h4>
+                                    <p class="text-center md:text-left text-sm text-gray-500">关注执行细节</p>
+                                </div>
+                                
+                                <div class="md:w-3/4">
+                                    <h4 class="font-medium text-gray-800 mb-3">微表情触发设置</h4>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                                        <div class="border border-gray-200 rounded-lg p-3">
+                                            <p class="text-sm font-medium text-gray-700 mb-2">听到执行计划时</p>
+                                            <div class="flex gap-2">
+                                                <button class="action-btn action-btn-active border text-xs py-1">
+                                                    <i class="fa-solid fa-lightbulb mr-1"></i> 专注思考
+                                                </button>
+                                                <button class="action-btn action-btn-inactive border text-xs py-1">
+                                                    <i class="fa-solid fa-sleep mr-1"></i> 分散注意力
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="border border-gray-200 rounded-lg p-3">
+                                            <p class="text-sm font-medium text-gray-700 mb-2">听到时间节点时</p>
+                                            <div class="flex gap-2">
+                                                <button class="action-btn action-btn-active border text-xs py-1">
+                                                    <i class="fa-solid fa-check-circle mr-1"></i> 点头确认
+                                                </button>
+                                                <button class="action-btn action-btn-inactive border text-xs py-1">
+                                                    <i class="fa-solid fa-times-circle mr-1"></i> 摇头否定
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <h4 class="font-medium text-gray-800 mb-3">提问设置</h4>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-sm text-gray-600 mb-1">提问概率</label>
+                                            <input type="range" min="0" max="100" value="60" class="w-full accent-primary">
+                                            <p class="text-xs text-gray-500 mt-1">60%（中等频率提问）</p>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm text-gray-600 mb-1">预设问题示例</label>
+                                            <p class="text-sm text-gray-700">"Q4重点项目的具体执行步骤是什么？"</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 操作按钮 -->
+                    <div class="flex justify-between">
+                        <button class="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors" onclick="switchTab('speaker')">
+                            <i class="fa-solid fa-arrow-left mr-2"></i> 
+                        </button>
+                        <a href="demo.html" class="inline-block px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">
+                            完成设置，进入互动演示 <i class="fa-solid fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧帮助与说明（占30%，仅中大屏显示） -->
+            <div class="lg:w-3/10 hidden lg:block">
+                <div class="bg-white rounded-xl shadow p-6 sticky top-24 space-y-6">
+                    <h3 class="text-lg font-bold text-gray-800">设置指南</h3>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <h4 class="font-medium text-gray-800 mb-2 flex items-center">
+                                <i class="fa-solid fa-info-circle text-primary mr-2"></i> 动作绑定规则
+                            </h4>
+                            <ul class="text-sm text-gray-600 space-y-1 ml-6 list-disc">
+                                <li>互动问答时自动触发"专注"表情</li>
+                            </ul>
+                        </div>
+                        
+                        <div>
+                            <h4 class="font-medium text-gray-800 mb-2 flex items-center">
+                                <i class="fa-solid fa-lightbulb text-primary mr-2"></i> 最佳实践
+                            </h4>
+                            <ul class="text-sm text-gray-600 space-y-1 ml-6 list-disc">
+                                <li>财务场景：多绑定"严肃"表情和精准手势</li>
+                                <li>演讲时长>20分钟：增加"移动站位"动作避免单调</li>
+                                <li>听众含高管：提高战略问题的提问概率</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="p-3 bg-primary/5 rounded-lg border border-primary/20">
+                            <p class="text-sm text-gray-700 flex items-start">
+                                <i class="fa-solid fa-exclamation-circle text-primary mt-1 mr-2"></i>
+                                提示：微表情触发延迟需控制在0.5秒内，避免与内容脱节
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-gray-800 text-white py-8">
+        <div class="container mx-auto px-4 text-center text-gray-400">
+            <p>© 2025 智能演讲助手 | 支持工作汇报、学术答辩、产品发布等场景</p>
+        </div>
+    </footer>
+
+    <!-- 交互逻辑 -->
+    <script>
+        // 移动端菜单
+        document.getElementById('menuBtn').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // 标签页切换
+        function switchTab(tabId) {
+            // 隐藏所有标签内容
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            // 显示目标标签内容
+            document.getElementById(`${tabId}Tab`).classList.remove('hidden');
+            // 重置所有标签按钮样式
+            document.querySelectorAll('#tabList button').forEach(el => el.classList.remove('tab-active'));
+            document.querySelectorAll('#tabList button').forEach(el => el.classList.add('text-gray-500', 'hover:text-gray-700'));
+            // 激活目标标签按钮
+            document.querySelector(`#tabList button[data-tab="${tabId}"]`).classList.add('tab-active');
+            document.querySelector(`#tabList button[data-tab="${tabId}"]`).classList.remove('text-gray-500', 'hover:text-gray-700');
+        }
+
+        // 标签页按钮点击事件
+        document.querySelectorAll('#tabList button').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const tabId = this.getAttribute('data-tab');
+                switchTab(tabId);
+            });
+        });
+
+        // 动作按钮切换状态
+        document.querySelectorAll('.action-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // 找到同组按钮（同级兄弟元素）
+                const siblings = Array.from(this.parentElement.children);
+                siblings.forEach(sib => {
+                    sib.classList.remove('action-btn-active');
+                    sib.classList.add('action-btn-inactive');
+                });
+                // 激活当前按钮
+                this.classList.remove('action-btn-inactive');
+                this.classList.add('action-btn-active');
+            });
+        });
+
+        // 预览动作效果
+        document.getElementById('previewActionBtn').addEventListener('click', function() {
+            const statusEl = document.querySelector('.absolute.bottom-3.left-3');
+            statusEl.textContent = '正在演示：微笑+强调手势';
+            statusEl.classList.remove('bg-primary/80');
+            statusEl.classList.add('bg-secondary/80');
+            
+            setTimeout(() => {
+                statusEl.textContent = '演示完成';
+                statusEl.classList.remove('bg-secondary/80');
+                statusEl.classList.add('bg-green-500/80');
+            }, 2000);
+        });
+
+        // 语速滑块实时显示
+        document.getElementById('speedRange').addEventListener('input', function() {
+            this.previousElementSibling.querySelector('span:last-child').textContent = `${this.value}字/分钟`;
+        });
+    </script>
+</body>
+</html>

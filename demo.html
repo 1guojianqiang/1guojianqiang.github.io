@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>互动演示 - 智能演讲助手</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2A5F9C',
+                        secondary: '#4ECDC4',
+                        warning: '#FF6B6B',
+                        success: '#4CAF50',
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans SC', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .nav-active {
+                @apply bg-primary/10 text-primary border-l-4 border-primary;
+            }
+            .screen-frame {
+                @apply bg-gray-900 rounded-lg overflow-hidden shadow-lg relative;
+            }
+            .screen-header {
+                @apply bg-gray-800 px-4 py-2 flex items-center justify-between;
+            }
+            .live-indicator {
+                @apply w-3 h-3 rounded-full bg-warning animate-pulse;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- 顶部导航栏 -->
+    <header class="fixed top-0 left-0 right-0 bg-white shadow-sm z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-microphone-lines text-primary text-2xl"></i>
+                <h1 class="text-xl font-bold text-gray-800">演伴AI</h1>
+            </div>
+            <nav class="hidden md:flex gap-6">
+                <a href="index.html" class="text-gray-600 hover:text-primary px-3 py-2 rounded-md font-medium transition-colors">首页</a>
+                <a href="scene-config.html" class="text-gray-600 hover:text-primary px-3 py-2 rounded-md font-medium transition-colors">场景配置</a>
+                <a href="speech-generate.html" class="text-gray-600 hover:text-primary px-3 py-2 rounded-md font-medium transition-colors">演讲稿生成</a>
+                <a href="digital-human.html" class="text-gray-600 hover:text-primary px-3 py-2 rounded-md font-medium transition-colors">数字人设置</a>
+                <a href="demo.html" class="nav-active px-3 py-2 rounded-md font-medium">互动演示</a>
+                <a href="output.html" class="text-gray-600 hover:text-primary px-3 py-2 rounded-md font-medium transition-colors">输出管理</a>
+            </nav>
+            <button class="md:hidden text-gray-600" id="menuBtn">
+                <i class="fa-solid fa-bars text-xl"></i>
+            </button>
+        </div>
+        <!-- 移动端菜单 -->
+        <div class="md:hidden hidden bg-white border-t" id="mobileMenu">
+            <a href="index.html" class="block text-gray-600 hover:text-primary px-4 py-3 transition-colors">首页</a>
+            <a href="scene-config.html" class="block text-gray-600 hover:text-primary px-4 py-3 transition-colors">场景配置</a>
+            <a href="speech-generate.html" class="block text-gray-600 hover:text-primary px-4 py-3 transition-colors">演讲稿生成</a>
+            <a href="digital-human.html" class="block text-gray-600 hover:text-primary px-4 py-3 transition-colors">数字人设置</a>
+            <a href="demo.html" class="block nav-active px-4 py-3">互动演示</a>
+            <a href="output.html" class="block text-gray-600 hover:text-primary px-4 py-3 transition-colors">输出管理</a>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="container mx-auto px-4 pt-24 pb-16">
+        <!-- 标题与状态 -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+            <div>
+                <h2 class="text-2xl font-bold text-gray-800">2024年Q3部门业绩汇报 - 互动演示</h2>
+                <p class="text-gray-600">当前状态：<span class="text-gray-800 font-medium">未开始</span> | 预计时长：15分钟</p>
+            </div>
+            <div class="flex gap-3">
+                <button class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors" id="resetBtn">
+                    <i class="fa-solid fa-rotate-left mr-2"></i> 重置演示
+                </button>
+                <button class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors" id="startBtn">
+                    <i class="fa-solid fa-play mr-2"></i> 开始演示
+                </button>
+            </div>
+        </div>
+
+        <!-- 演示主界面 -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+            <!-- 左侧：演讲者画面（占3/12） -->
+            <div class="lg:col-span-3">
+                <div class="screen-frame h-full">
+                    <div class="screen-header">
+                        <div class="flex items-center gap-2">
+                            <div class="live-indicator" id="speakerLive"></div>
+                            <span class="text-white text-sm">演讲者</span>
+                        </div>
+                        <div class="text-white text-xs">
+                            <i class="fa-solid fa-volume-up mr-1"></i> 音量 75%
+                        </div>
+                    </div>
+                    <div class="aspect-video bg-gray-200 relative">
+                        <img src=演讲者.gif alt="演讲者画面" class="w-full h-full object-cover" id="speakerImage">
+                        <!-- 动作状态提示（默认隐藏） -->
+                        <div class="absolute bottom-3 left-3 bg-primary/80 text-white text-xs px-2 py-1 rounded-full hidden" id="speakerAction">
+                            动作：强调手势
+                        </div>
+                    </div>
+                    <!-- 演讲者控制区 -->
+                    <div class="p-4 bg-gray-100">
+                        <div class="mb-3">
+                            <label class="block text-sm text-gray-700 mb-1 pt-5">当前段落</label>
+                            <select class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-primary focus:border-primary" id="currentSection">
+                                <option>一、开场问候</option>
+                                <option selected>二、Q3业绩成果</option>
+                                <option>三、核心举措</option>
+                                <option>四、存在问题</option>
+                                <option>五、Q4规划</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-700 mb-1 pt-5 pb-5">语音控制</label>
+                            <div class="flex gap-2">
+                                <button class="flex-1 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors text-sm" id="speedDown">
+                                    <i class="fa-solid fa-minus"></i>
+                                </button>
+                                <button class="flex-2 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors text-sm" id="pauseSpeech">
+                                    <i class="fa-solid fa-pause"></i>   暂停  
+                                </button>
+                                <button class="flex-1 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors text-sm" id="speedUp">
+                                    <i class="fa-solid fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 中间：PPT展示区（占6/12） -->
+            <div class="lg:col-span-6">
+                <div class="screen-frame h-full">
+                    <div class="screen-header">
+                        <div class="flex items-center gap-2">
+                            <div class="live-indicator" id="pptLive"></div>
+                            <span class="text-white text-sm">PPT展示</span>
+                        </div>
+                        <div class="text-white text-xs" id="pptPage">
+                            第 2 / 5 页
+                        </div>
+                    </div>
+                    <div class="aspect-video bg-gray-200 flex items-center justify-center relative">
+                        <!-- PPT内容 -->
+                        <img src=ppt2.jpg alt="Q3业绩成果PPT" class="w-full h-full object-contain p-4" id="pptImage">
+                        <!-- 数据高亮提示（默认隐藏） -->
+                        <div class="absolute top-1/4 left-1/3 bg-secondary/20 border-2 border-secondary rounded-lg p-3 hidden" id="dataHighlight">
+                            <p class="text-lg font-bold text-secondary">营收增长30%</p>
+                        </div>
+                    </div>
+                    <!-- PPT控制区 -->
+                    <div class="p-4 bg-gray-100">
+                        <div class="flex justify-between items-center">
+                            <button class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors text-sm" id="prevPage">
+                                <i class="fa-solid fa-arrow-left mr-1"></i> 上一页
+                            </button>
+                            <div class="text-sm text-gray-500">
+                                绑定演讲进度：<span class="text-primary font-medium">已开启</span>
+                            </div>
+                            <button class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors text-sm" id="nextPage">
+                                下一页 <i class="fa-solid fa-arrow-right mr-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧：听众区（占3/12） -->
+            <div class="lg:col-span-3">
+                <div class="screen-frame h-full">
+                    <div class="screen-header">
+                        <div class="flex items-center gap-2">
+                            <div class="live-indicator" id="audienceLive"></div>
+                            <span class="text-white text-sm">听众反应</span>
+                        </div>
+                        <div class="text-white text-xs" id="interactionStatus">
+                            互动状态：未提问
+                        </div>
+                    </div>
+                    <div class="flex flex-col h-full">
+                        <div class="aspect-video bg-gray-200 p-8">
+                            <div class="grid grid-cols-2 gap-4 h-full">
+                                <!-- 听众1：张总 -->
+                                <div class="flex flex-col">
+                                    <!-- 图片容器：固定宽高+溢出隐藏，去掉flex-1避免拉伸 -->
+                                    <div class="w-20 h-20 bg-gray-300 rounded-lg overflow-hidden">
+                                        <!-- 图片：强制填充容器，保持比例 -->
+                                        <img src="数字人1.jpg" alt="张总（默认表情）" class="w-full h-full object-cover" id="audience1">
+                                    </div>
+                                    <p class="text-center text-sm mt-2 font-medium">张总</p>
+                                </div>
+
+                                <!-- 听众2：李总监 -->
+                                <div class="flex flex-col">
+                                    <div class="w-20 h-20 bg-gray-300 rounded-lg overflow-hidden">
+                                        <img src="数字人2.jpg" alt="李总监（默认表情）" class="w-full h-full object-cover" id="audience2">
+                                    </div>
+                                    <p class="text-center text-sm mt-2 font-medium">李总监</p>
+                                </div>
+
+                                <!-- 听众3：王经理 -->
+                                <div class="flex flex-col">
+                                    <div class="w-20 h-20 bg-gray-300 rounded-lg overflow-hidden">
+                                        <img src="数字人3.jpg" alt="王经理（默认表情）" class="w-full h-full object-cover" id="audience3">
+                                    </div>
+                                    <p class="text-center text-sm mt-2 font-medium">王经理</p>
+                                </div>
+
+                                <!-- 互动提示区 -->
+                                <div class="bg-gray-100 rounded-lg p-2 flex flex-col justify-center hidden" id="questionBox">
+                                    <p class="text-xs text-gray-500 mb-1">李总监提问：</p>
+                                    <p class="text-sm font-medium text-gray-800">"营收增长30%的核心原因是什么？"</p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 听众互动控制 -->
+                        <div class="pt-30 p-4 bg-gray-100">
+                            <label class="block text-sm text-gray-700 mb-2 pt-30">触发互动</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button class="py-2 bg-secondary/10 text-secondary border border-secondary/30 rounded-lg hover:bg-secondary/20 transition-colors text-xs" id="triggerQuestion">
+                                    <i class="fa-solid fa-comment mr-1"></i> 触发提问
+                                </button>
+                                <button class="py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors text-xs" id="triggerReaction">
+                                    <i class="fa-solid fa-face-smile mr-1"></i> 触发表情
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+        </div>
+
+        <!-- 底部：实时反馈面板 -->
+        <div class="bg-white rounded-xl shadow p-6">
+            <h3 class="text-lg font-bold text-gray-800 mb-4">实时反馈</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- 语音分析 -->
+                <div>
+                    <h4 class="font-medium text-gray-800 mb-3 flex items-center">
+                        <i class="fa-solid fa-microphone text-primary mr-2"></i> 语音分析
+                    </h4>
+                    <div class="space-y-3">
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="text-gray-600">当前语速</span>
+                                <span class="font-medium" id="currentSpeed">120字/分钟</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-primary h-2 rounded-full" style="width: 60%" id="speedBar"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="text-gray-600">语调平稳度</span>
+                                <span class="font-medium">85%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-primary h-2 rounded-full" style="width: 85%"></div>
+                            </div>
+                        </div>
+                        <div class="text-xs text-gray-500 mt-1" id="voiceTips">
+                            提示：语速适中，可在重点数据处适当放慢
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 肢体分析 -->
+                <div>
+                    <h4 class="font-medium text-gray-800 mb-3 flex items-center">
+                        <i class="fa-solid fa-person text-primary mr-2"></i> 肢体分析
+                    </h4>
+                    <div class="space-y-3">
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="text-gray-600">手势频率</span>
+                                <span class="font-medium">3次/分钟</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-primary h-2 rounded-full" style="width: 50%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="text-gray-600">眼神交流</span>
+                                <span class="font-medium">70%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-primary h-2 rounded-full" style="width: 70%"></div>
+                            </div>
+                        </div>
+                        <div class="text-xs text-gray-500 mt-1">
+                            提示：可增加手势频率增强表达力
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 听众反馈 -->
+                <div>
+                    <h4 class="font-medium text-gray-800 mb-3 flex items-center">
+                        <i class="fa-solid fa-users text-primary mr-2"></i> 听众反馈
+                    </h4>
+                    <div class="space-y-3">
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="text-gray-600">注意力集中度</span>
+                                <span class="font-medium" id="attentionLevel">80%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-secondary h-2 rounded-full" style="width: 80%" id="attentionBar"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="text-gray-600">互动参与度</span>
+                                <span class="font-medium" id="interactionLevel">1次</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-secondary h-2 rounded-full" style="width: 30%" id="interactionBar"></div>
+                            </div>
+                        </div>
+                        <div class="text-xs text-gray-500 mt-1" id="audienceTips">
+                            提示：听众对数据部分关注度较高
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 演示控制按钮 -->
+            <div class="mt-6 flex justify-end gap-4">
+                <button class="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors" id="cancelBtn">
+                    取消演示
+                </button>
+                <button class="px-6 py-3 bg-success text-white rounded-lg hover:bg-success/90 transition-colors" id="finishBtn">
+                    结束演示并保存 <i class="fa-solid fa-save ml-2"></i>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-gray-800 text-white py-8">
+        <div class="container mx-auto px-4 text-center text-gray-400">
+            <p>© 2025 智能演讲助手 | 支持工作汇报、学术答辩、产品发布等场景</p>
+        </div>
+    </footer>
+
+    <!-- 核心交互逻辑 -->
+    <script>
+        // 移动端菜单
+        document.getElementById('menuBtn').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // 全局状态变量
+        let isPresenting = false;
+        let currentPage = 1;
+        let totalPages = 5;
+        let currentSpeed = 120;
+
+        // 开始演示
+        document.getElementById('startBtn').addEventListener('click', function() {
+            if (isPresenting) return;
+            isPresenting = true;
+            
+            // 更新状态显示
+            document.querySelector('.text-gray-800.font-medium').textContent = '演示中';
+            this.innerHTML = '<i class="fa-solid fa-pause mr-2"></i> 暂停演示';
+            document.getElementById('pauseSpeech').innerHTML = '<i class="fa-solid fa-pause"></i> 暂停';
+            
+            // 激活直播指示器
+            [ 'speakerLive', 'pptLive', 'audienceLive' ].forEach(id => {
+                document.getElementById(id).classList.add('bg-warning');
+                document.getElementById(id).classList.remove('bg-gray-500');
+            });
+            
+            // 显示演讲者动作提示
+            document.getElementById('speakerAction').classList.remove('hidden');
+            
+            // 3秒后自动高亮数据
+            setTimeout(() => {
+                document.getElementById('dataHighlight').classList.remove('hidden');
+            }, 3000);
+
+            setTimeout(() => {
+                autoTriggerReaction(); // 自动触发表情反应
+            }, 1000);
+        });
+
+        // 暂停/继续演讲
+        document.getElementById('pauseSpeech').addEventListener('click', function() {
+            if (!isPresenting) return;
+            
+            if (this.innerHTML.includes('暂停')) {
+                this.innerHTML = '<i class="fa-solid fa-play"></i> 继续';
+                document.getElementById('startBtn').innerHTML = '<i class="fa-solid fa-play mr-2"></i> 继续演示';
+                document.getElementById('speakerAction').textContent = '已暂停';
+                document.getElementById('speakerAction').classList.remove('bg-primary/80');
+                document.getElementById('speakerAction').classList.add('bg-gray-700/80');
+            } else {
+                this.innerHTML = '<i class="fa-solid fa-pause"></i> 暂停';
+                document.getElementById('startBtn').innerHTML = '<i class="fa-solid fa-pause mr-2"></i> 暂停演示';
+                document.getElementById('speakerAction').textContent = '动作：强调手势';
+                document.getElementById('speakerAction').classList.remove('bg-gray-700/80');
+                document.getElementById('speakerAction').classList.add('bg-primary/80');
+            }
+        });
+
+        // 语速调节
+        document.getElementById('speedUp').addEventListener('click', function() {
+            if (!isPresenting) return;
+            currentSpeed = Math.min(currentSpeed + 10, 160);
+            updateSpeedDisplay();
+        });
+
+        document.getElementById('speedDown').addEventListener('click', function() {
+            if (!isPresenting) return;
+            currentSpeed = Math.max(currentSpeed - 10, 80);
+            updateSpeedDisplay();
+        });
+
+        function updateSpeedDisplay() {
+            const speedPercent = ((currentSpeed - 80) / (160 - 80)) * 100;
+            document.getElementById('currentSpeed').textContent = `${currentSpeed}字/分钟`;
+            document.getElementById('speedBar').style.width = `${speedPercent}%`;
+            
+            // 更新提示
+            if (currentSpeed > 140) {
+                document.getElementById('voiceTips').textContent = '提示：语速过快，建议降低以增强理解';
+                document.getElementById('voiceTips').classList.add('text-warning');
+            } else if (currentSpeed < 100) {
+                document.getElementById('voiceTips').textContent = '提示：语速偏慢，可适当加快保持注意力';
+                document.getElementById('voiceTips').classList.add('text-warning');
+            } else {
+                document.getElementById('voiceTips').textContent = '提示：语速适中，可在重点数据处适当放慢';
+                document.getElementById('voiceTips').classList.remove('text-warning');
+            }
+        }
+
+        function autoTriggerReaction() {
+            if (!isPresenting) return;
+
+            // 张总点头认可（更换表情图）
+            document.getElementById('audience1').src = '点头.gif'; // 点头表情
+            // 王经理专注思考（更换表情图）
+            document.getElementById('audience3').src = '思考.gif'; // 思考表情
+
+            // 更新注意力数据
+            document.getElementById('attentionLevel').textContent = '90%';
+            document.getElementById('attentionBar').style.width = '90%';
+            document.getElementById('audienceTips').textContent = '提示：听众对当前内容兴趣度高';
+
+            // 3秒后恢复默认表情，同时触发提问
+            setTimeout(() => {
+                document.getElementById('audience1').src = '数字人1.jpg';
+                document.getElementById('audience3').src = '数字人3.jpg';
+
+                // 表情反应结束后，立即自动触发提问
+                autoTriggerQuestion();
+            }, 3000); // 表情演示3秒
+        }
+
+        // 自动触发提问
+        function autoTriggerQuestion() {
+            if (!isPresenting) return;
+
+            // 显示提问框
+            document.getElementById('questionBox').classList.remove('hidden');
+            document.getElementById('interactionStatus').textContent = '互动状态：李总监正在提问';
+
+            // 切换李总监表情为提问状态
+            document.getElementById('audience2').src = '举手.gif'; // 提问表情图
+
+            // 更新互动数据
+            document.getElementById('interactionLevel').textContent = '2次';
+            document.getElementById('interactionBar').style.width = '60%';
+
+            // 5秒后自动隐藏提问框，恢复表情
+            setTimeout(() => {
+                document.getElementById('questionBox').classList.add('hidden');
+                document.getElementById('interactionStatus').textContent = '互动状态：等待回答';
+                document.getElementById('audience2').src = '数字人2.jpg'; // 恢复默认表情
+            }, 5000);
+        }
+
+        // 保留原按钮点击逻辑（可选，如需手动触发仍可使用）
+        document.getElementById('triggerQuestion').addEventListener('click', autoTriggerQuestion);
+        document.getElementById('triggerReaction').addEventListener('click', autoTriggerReaction);
+
+        function updatePPT() {
+            document.getElementById('pptPage').textContent = `第 ${currentPage} / ${totalPages} 页`;
+            // 关键修改：使用本地图片路径，格式为"pptX.jpg"（X为当前页码）
+            document.getElementById('pptImage').src = `ppt${currentPage}.jpg`;
+
+            // 重置数据高亮
+            document.getElementById('dataHighlight').classList.add('hidden');
+            // 如果是数据页，2秒后重新高亮（保持原有逻辑）
+            if (currentPage === 2 || currentPage === 3) {
+                setTimeout(() => {
+                    document.getElementById('dataHighlight').classList.remove('hidden');
+                }, 2000);
+            }
+        }
+
+
+        // 3. 确保翻页逻辑不超出1-5的范围（补充边界判断，原逻辑可复用）
+        document.getElementById('prevPage').addEventListener('click', function () {
+            if (!isPresenting) return;
+            if (currentPage > 1) { // 最小页码为1
+                currentPage--;
+                updatePPT();
+            }
+        });
+
+        document.getElementById('nextPage').addEventListener('click', function () {
+            if (!isPresenting) return;
+            if (currentPage < totalPages) { // 最大页码为totalPages（即5）
+                currentPage++;
+                updatePPT();
+            }
+        });
+        // 重置演示
+        document.getElementById('resetBtn').addEventListener('click', function() {
+            isPresenting = false;
+            currentPage = 2;
+            currentSpeed = 120;
+            
+            // 重置UI
+            document.querySelector('.text-gray-800.font-medium').textContent = '未开始';
+            document.getElementById('startBtn').innerHTML = '<i class="fa-solid fa-play mr-2"></i> 开始演示';
+            document.getElementById('pauseSpeech').innerHTML = '<i class="fa-solid fa-pause"></i> 暂停';
+            document.getElementById('pptPage').textContent = `第 ${currentPage} / ${totalPages} 页`;
+            document.getElementById('pptImage').src = 'ppt1.jpg';
+            document.getElementById('speakerAction').classList.add('hidden');
+            document.getElementById('dataHighlight').classList.add('hidden');
+            document.getElementById('questionBox').classList.add('hidden');
+            document.getElementById('interactionStatus').textContent = '互动状态：未提问';
+            
+            // 恢复听众表情
+            [20, 21, 22].forEach((rand, i) => {
+                document.getElementById(`audience1`).src = `数字人1.jpg`;
+                document.getElementById(`audience2`).src = `数字人2.jpg`;
+                document.getElementById(`audience3`).src = `数字人3.jpg`;
+            });
+            
+            // 重置数据条
+            updateSpeedDisplay();
+            document.getElementById('attentionLevel').textContent = '80%';
+            document.getElementById('attentionBar').style.width = '80%';
+            document.getElementById('interactionLevel').textContent = '1次';
+            document.getElementById('interactionBar').style.width = '30%';
+            
+            // 重置直播指示器
+            [ 'speakerLive', 'pptLive', 'audienceLive' ].forEach(id => {
+                document.getElementById(id).classList.remove('bg-warning');
+                document.getElementById(id).classList.add('bg-gray-500');
+            });
+        });
+
+        // 取消演示（返回数字人设置页）
+        document.getElementById('cancelBtn').addEventListener('click', function() {
+            window.location.href = 'digital-human.html';
+        });
+
+        // 结束演示并保存（跳转至输出管理页）
+        document.getElementById('finishBtn').addEventListener('click', function() {
+            window.location.href = 'output.html';
+        });
+
+        // 页面加载时初始化
+        window.onload = function() {
+            // 初始隐藏直播状态
+            [ 'speakerLive', 'pptLive', 'audienceLive' ].forEach(id => {
+                document.getElementById(id).classList.add('bg-gray-500');
+            });
+        };
+    </script>
+</body>
+</html>

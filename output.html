@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>输出管理 - 智能演讲助手</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2A5F9C',
+                        secondary: '#4ECDC4',
+                        warning: '#FF6B6B',
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans SC', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .nav-active {
+                @apply bg-primary/10 text-primary border-l-4 border-primary;
+            }
+            .history-item {
+                @apply bg-white rounded-xl shadow p-4 hover:shadow-md transition-shadow flex flex-col md:flex-row gap-4;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- 顶部导航栏 -->
+    <header class="fixed top-0 left-0 right-0 bg-white shadow-sm z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-microphone-lines text-primary text-2xl"></i>
+                <h1 class="text-xl font-bold text-gray-800">演伴AI</h1>
+            </div>
+            <nav class="hidden md:flex gap-6">
+                <a href="index.html" class="text-gray-600 hover:text-primary px-3 py-2 rounded-md font-medium transition-colors">首页</a>
+                <a href="scene-config.html" class="text-gray-600 hover:text-primary px-3 py-2 rounded-md font-medium transition-colors">场景配置</a>
+                <a href="speech-generate.html" class="text-gray-600 hover:text-primary px-3 py-2 rounded-md font-medium transition-colors">演讲稿生成</a>
+                <a href="digital-human.html" class="text-gray-600 hover:text-primary px-3 py-2 rounded-md font-medium transition-colors">数字人设置</a>
+                <a href="demo.html" class="text-gray-600 hover:text-primary px-3 py-2 rounded-md font-medium transition-colors">互动演示</a>
+                <a href="output.html" class="nav-active px-3 py-2 rounded-md font-medium">输出管理</a>
+            </nav>
+            <button class="md:hidden text-gray-600" id="menuBtn">
+                <i class="fa-solid fa-bars text-xl"></i>
+            </button>
+        </div>
+        <!-- 移动端菜单 -->
+        <div class="md:hidden hidden bg-white border-t" id="mobileMenu">
+            <a href="index.html" class="block text-gray-600 hover:text-primary px-4 py-3 transition-colors">首页</a>
+            <a href="scene-config.html" class="block text-gray-600 hover:text-primary px-4 py-3 transition-colors">场景配置</a>
+            <a href="speech-generate.html" class="block text-gray-600 hover:text-primary px-4 py-3 transition-colors">演讲稿生成</a>
+            <a href="digital-human.html" class="block text-gray-600 hover:text-primary px-4 py-3 transition-colors">数字人设置</a>
+            <a href="demo.html" class="block text-gray-600 hover:text-primary px-4 py-3 transition-colors">互动演示</a>
+            <a href="output.html" class="block nav-active px-4 py-3">输出管理</a>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="container mx-auto px-4 pt-24 pb-16">
+        <!-- 标题与操作 -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+            <div>
+                <h2 class="text-2xl font-bold text-gray-800">演示输出管理</h2>
+                <p class="text-gray-600">管理已保存的演讲视频、演讲稿和互动记录</p>
+            </div>
+            <a href="index.html" class="inline-block px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">
+                <i class="fa-solid fa-plus mr-2"></i> 新建演讲演示
+            </a>
+        </div>
+
+        <!-- 最新演示输出 -->
+        <div class="bg-white rounded-xl shadow p-6 mb-8">
+            <h3 class="text-lg font-bold text-gray-800 mb-6">最新演示：2024年Q3部门业绩汇报</h3>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                <!-- 视频预览 -->
+                <div class="lg:col-span-2">
+                    <label class="block text-gray-700 mb-2">视频预览</label>
+                    <div class="bg-gray-100 rounded-lg overflow-hidden aspect-video relative">
+                        <img src=ppt1.jpg alt="演讲视频预览" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <button class="w-16 h-16 bg-primary/80 rounded-full flex items-center justify-center text-white hover:bg-primary transition-colors">
+                                <i class="fa-solid fa-play text-2xl"></i>
+                            </button>
+                        </div>
+                        <!-- 视频时长 -->
+                        <div class="absolute bottom-3 right-3 bg-black/60 text-white text-xs px-2 py-1 rounded">
+                            14:52
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 输出设置 -->
+                <div>
+                    <label class="block text-gray-700 mb-2">输出设置</label>
+                    <div class="bg-gray-50 rounded-lg p-4 border border-gray-200 h-full">
+                        <div class="mb-4">
+                            <label class="block text-sm text-gray-600 mb-1">导出格式</label>
+                            <div class="flex gap-2">
+                                <button class="px-3 py-1 bg-primary text-white text-xs rounded">MP4</button>
+                                <button class="px-3 py-1 bg-gray-200 text-gray-700 text-xs rounded">WEBM</button>
+                                <button class="px-3 py-1 bg-gray-200 text-gray-700 text-xs rounded">MOV</button>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="block text-sm text-gray-600 mb-1">分辨率</label>
+                            <div class="flex gap-2">
+                                <button class="px-3 py-1 bg-gray-200 text-gray-700 text-xs rounded">720P</button>
+                                <button class="px-3 py-1 bg-primary text-white text-xs rounded">1080P</button>
+                                <button class="px-3 py-1 bg-gray-200 text-gray-700 text-xs rounded">4K</button>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="block text-sm text-gray-600 mb-1">附加内容</label>
+                            <div class="space-y-2">
+                                <label class="flex items-center gap-2 text-sm">
+                                    <input type="checkbox" checked class="text-primary">
+                                    <span>自动生成字幕</span>
+                                </label>
+                                <label class="flex items-center gap-2 text-sm">
+                                    <input type="checkbox" checked class="text-primary">
+                                    <span>演讲数据分析报告</span>
+                                </label>
+                                <label class="flex items-center gap-2 text-sm">
+                                    <input type="checkbox" class="text-primary">
+                                    <span>互动问答记录</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <button class="w-full py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors text-sm">
+                            <i class="fa-solid fa-download mr-2"></i> 导出视频
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 关联文件 -->
+            <div>
+                <h4 class="font-medium text-gray-800 mb-3">关联文件</h4>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="border border-gray-200 rounded-lg p-3 flex items-center gap-3">
+                        <i class="fa-solid fa-file-word text-blue-500 text-2xl"></i>
+                        <div>
+                            <p class="font-medium text-gray-800">演讲稿.docx</p>
+                            <p class="text-xs text-gray-500">2.4MB · 可编辑</p>
+                        </div>
+                        <button class="ml-auto text-primary hover:text-primary/80">
+                            <i class="fa-solid fa-download"></i>
+                        </button>
+                    </div>
+                    <div class="border border-gray-200 rounded-lg p-3 flex items-center gap-3">
+                        <i class="fa-solid fa-file-powerpoint text-orange-500 text-2xl"></i>
+                        <div>
+                            <p class="font-medium text-gray-800">演示PPT.pptx</p>
+                            <p class="text-xs text-gray-500">8.7MB · 带动画</p>
+                        </div>
+                        <button class="ml-auto text-primary hover:text-primary/80">
+                            <i class="fa-solid fa-download"></i>
+                        </button>
+                    </div>
+                    <div class="border border-gray-200 rounded-lg p-3 flex items-center gap-3">
+                        <i class="fa-solid fa-file-pdf text-red-500 text-2xl"></i>
+                        <div>
+                            <p class="font-medium text-gray-800">演讲分析报告.pdf</p>
+                            <p class="text-xs text-gray-500">1.2MB · 含数据图表</p>
+                        </div>
+                        <button class="ml-auto text-primary hover:text-primary/80">
+                            <i class="fa-solid fa-download"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 历史演示记录 -->
+        <div>
+            <h3 class="text-lg font-bold text-gray-800 mb-6">历史演示记录</h3>
+            
+            <div class="space-y-4">
+                <!-- 历史记录1 -->
+                <div class="history-item">
+                    <div class="md:w-1/6">
+                        <div class="bg-gray-100 rounded-lg overflow-hidden aspect-video">
+                            <img src="https://picsum.photos/300/200?random=60" alt="历史视频缩略图" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                    <div class="md:w-4/6">
+                        <h4 class="font-medium text-gray-800 mb-1">2024年Q2产品迭代汇报</h4>
+                        <p class="text-sm text-gray-600 mb-2">工作汇报 · 2025-10-15 · 12分钟</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded">已导出视频</span>
+                            <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded">含互动记录</span>
+                            <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded">3位听众</span>
+                        </div>
+                    </div>
+                    <div class="md:w-1/6 flex flex-col justify-center gap-2">
+                        <button class="py-1 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors text-sm">
+                            <i class="fa-solid fa-play mr-1"></i> 查看
+                        </button>
+                        <button class="py-1 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors text-sm">
+                            <i class="fa-solid fa-download mr-1"></i> 下载
+                        </button>
+                        <button class="py-1 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors text-sm">
+                            <i class="fa-solid fa-trash mr-1"></i> 删除
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 历史记录2 -->
+                <div class="history-item">
+                    <div class="md:w-1/6">
+                        <div class="bg-gray-100 rounded-lg overflow-hidden aspect-video">
+                            <img src="https://picsum.photos/300/200?random=61" alt="历史视频缩略图" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                    <div class="md:w-4/6">
+                        <h4 class="font-medium text-gray-800 mb-1">AI算法优化研究答辩</h4>
+                        <p class="text-sm text-gray-600 mb-2">学术答辩 · 2025-09-28 · 20分钟</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded">已导出视频</span>
+                            <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded">含问答记录</span>
+                            <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded">5位评委</span>
+                        </div>
+                    </div>
+                    <div class="md:w-1/6 flex flex-col justify-center gap-2">
+                        <button class="py-1 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors text-sm">
+                            <i class="fa-solid fa-play mr-1"></i> 查看
+                        </button>
+                        <button class="py-1 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors text-sm">
+                            <i class="fa-solid fa-download mr-1"></i> 下载
+                        </button>
+                        <button class="py-1 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors text-sm">
+                            <i class="fa-solid fa-trash mr-1"></i> 删除
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 历史记录3 -->
+                <div class="history-item">
+                    <div class="md:w-1/6">
+                        <div class="bg-gray-100 rounded-lg overflow-hidden aspect-video">
+                            <img src="https://picsum.photos/300/200?random=62" alt="历史视频缩略图" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                    <div class="md:w-4/6">
+                        <h4 class="font-medium text-gray-800 mb-1">新产品发布会演示</h4>
+                        <p class="text-sm text-gray-600 mb-2">产品发布 · 2025-08-10 · 30分钟</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded">已导出视频</span>
+                            <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded">含互动记录</span>
+                            <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded">10位听众</span>
+                        </div>
+                    </div>
+                    <div class="md:w-1/6 flex flex-col justify-center gap-2">
+                        <button class="py-1 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors text-sm">
+                            <i class="fa-solid fa-play mr-1"></i> 查看
+                        </button>
+                        <button class="py-1 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors text-sm">
+                            <i class="fa-solid fa-download mr-1"></i> 下载
+                        </button>
+                        <button class="py-1 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors text-sm">
+                            <i class="fa-solid fa-trash mr-1"></i> 删除
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-gray-800 text-white py-8">
+        <div class="container mx-auto px-4 text-center text-gray-400">
+            <p>© 2025 智能演讲助手 | 支持工作汇报、学术答辩、产品发布等场景</p>
+        </div>
+    </footer>
+
+    <!-- 移动端菜单交互 -->
+    <script>
+        document.getElementById('menuBtn').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            mobileMenu.classList.toggle('hidden');
+        });
+    </script>
+</body>
+</html>

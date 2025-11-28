@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>场景配置 - 智能演讲助手</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2A5F9C',
+                        secondary: '#4ECDC4',
+                        warning: '#FF6B6B',
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans SC', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .nav-active {
+                @apply bg-primary/10 text-primary border-l-4 border-primary;
+            }
+            .tab-active {
+                @apply border-b-2 border-primary text-primary font-medium;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- 顶部导航栏 -->
+    <header class="fixed top-0 left-0 right-0 bg-white shadow-sm z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-microphone-lines text-primary text-2xl"></i>
+                <h1 class="text-xl font-bold text-gray-800">演伴AI</h1>
+            </div>
+            <nav class="hidden md:flex gap-6">
+                <a href="index.html" class="text-gray-600 hover:text-primary px-3 py-2 rounded-md font-medium transition-colors">首页</a>
+                <a href="scene-config.html" class="nav-active px-3 py-2 rounded-md font-medium">场景配置</a>
+                <a href="speech-generate.html" class="text-gray-600 hover:text-primary px-3 py-2 rounded-md font-medium transition-colors">演讲稿生成</a>
+                <a href="digital-human.html" class="text-gray-600 hover:text-primary px-3 py-2 rounded-md font-medium transition-colors">数字人设置</a>
+                <a href="demo.html" class="text-gray-600 hover:text-primary px-3 py-2 rounded-md font-medium transition-colors">互动演示</a>
+                <a href="output.html" class="text-gray-600 hover:text-primary px-3 py-2 rounded-md font-medium transition-colors">输出管理</a>
+            </nav>
+            <button class="md:hidden text-gray-600" id="menuBtn">
+                <i class="fa-solid fa-bars text-xl"></i>
+            </button>
+        </div>
+        <!-- 移动端菜单 -->
+        <div class="md:hidden hidden bg-white border-t" id="mobileMenu">
+            <a href="index.html" class="block text-gray-600 hover:text-primary px-4 py-3 transition-colors">首页</a>
+            <a href="scene-config.html" class="block nav-active px-4 py-3">场景配置</a>
+            <a href="speech-generate.html" class="block text-gray-600 hover:text-primary px-4 py-3 transition-colors">演讲稿生成</a>
+            <a href="digital-human.html" class="block text-gray-600 hover:text-primary px-4 py-3 transition-colors">数字人设置</a>
+            <a href="demo.html" class="block text-gray-600 hover:text-primary px-4 py-3 transition-colors">互动演示</a>
+            <a href="output.html" class="block text-gray-600 hover:text-primary px-4 py-3 transition-colors">输出管理</a>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="container mx-auto px-4 pt-24 pb-16">
+        <div class="flex flex-col lg:flex-row gap-8">
+            <!-- 左侧配置区（占70%） -->
+            <div class="lg:w-7/10">
+                <!-- 标签页导航 -->
+                <div class="border-b border-gray-200 mb-6">
+                    <ul class="flex flex-wrap -mb-px" id="tabList">
+                        <li class="mr-2">
+                            <button class="tab-active py-4 px-4 text-sm" data-tab="basic">基础信息</button>
+                        </li>
+                        <li class="mr-2">
+                            <button class="text-gray-500 hover:text-gray-700 py-4 px-4 text-sm" data-tab="person">人物画像</button>
+                        </li>
+                        <li>
+                            <button class="text-gray-500 hover:text-gray-700 py-4 px-4 text-sm" data-tab="knowledge">知识库</button>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 基础信息标签页 -->
+                <div class="tab-content" id="basicTab">
+                    <div class="bg-white rounded-xl shadow p-6 mb-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">场景参数</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- 演讲标题 -->
+                            <div>
+                                <label class="block text-gray-700 mb-2">演讲标题</label>
+                                <input type="text" placeholder="输入演讲标题（如：2024年Q3部门业绩汇报）" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none">
+                            </div>
+                            <!-- 演讲时长 -->
+                            <div>
+                                <label class="block text-gray-700 mb-2">演讲时长（分钟）</label>
+                                <input type="number" min="5" max="60" value="15" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none">
+                            </div>
+                            <!-- 核心目标 -->
+                            <div>
+                                <label class="block text-gray-700 mb-2">核心目标</label>
+                                <select class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none">
+                                    <option>争取项目预算</option>
+                                    <option>通过学术答辩</option>
+                                    <option>推广新产品功能</option>
+                                    <option>总结工作成果</option>
+                                </select>
+                            </div>
+                            <!-- 风格偏好 -->
+                            <div>
+                                <label class="block text-gray-700 mb-2">风格偏好</label>
+                                <div class="flex gap-4">
+                                    <label class="flex items-center gap-2">
+                                        <input type="radio" name="style" checked class="text-primary">
+                                        <span>专业严谨</span>
+                                    </label>
+                                    <label class="flex items-center gap-2">
+                                        <input type="radio" name="style" class="text-primary">
+                                        <span>亲和生动</span>
+                                    </label>
+                                    <label class="flex items-center gap-2">
+                                        <input type="radio" name="style" class="text-primary">
+                                        <span>创新科技</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <!-- 禁忌词 -->
+                            <div class="md:col-span-2">
+                                <label class="block text-gray-700 mb-2">禁忌词（用逗号分隔，避免出现的内容）</label>
+                                <input type="text" placeholder="如：竞品A名称、未公开数据" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 操作按钮 -->
+                    <div class="flex justify-end gap-4">
+                        <button class="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
+                            保存配置
+                        </button>
+                        <button class="px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors" onclick="switchTab('person')">
+                            下一步：人物画像 <i class="fa-solid fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 人物画像标签页（默认隐藏） -->
+                <div class="tab-content hidden" id="personTab">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <!-- 演讲者设置 -->
+                        <div class="bg-white rounded-xl shadow p-6">
+                            <h3 class="text-lg font-bold text-gray-800 mb-4">演讲者画像</h3>
+                            <!-- 形象选择 -->
+                            <div class="mb-4">
+                                <label class="block text-gray-700 mb-2">形象选择</label>
+                                <div class="flex gap-4 items-center">
+                                    <div class="w-16 h-16 rounded-full bg-gray-200 overflow-hidden border-2 border-primary">
+                                        <img src=数字人4.jpg alt="演讲者形象" class="w-full h-full object-cover">
+                                    </div>
+                                    <button class="text-primary text-sm hover:underline">更换形象</button>
+                                </div>
+                            </div>
+                            <!-- 语音设置 -->
+                            <div class="mb-4">
+                                <label class="block text-gray-700 mb-2">语音风格</label>
+                                <select class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none">
+                                    <option>中音男声（沉稳）</option>
+                                    <option>中音女声（专业）</option>
+                                    <option>青年男声（活力）</option>
+                                </select>
+                            </div>
+                            <!-- 语速调节 -->
+                            <div>
+                                <label class="block text-gray-700 mb-2">语速（120字/分钟）</label>
+                                <input type="range" min="80" max="160" value="120" class="w-full accent-primary">
+                            </div>
+                        </div>
+
+                        <!-- 听众设置 -->
+                        <div class="bg-white rounded-xl shadow p-6">
+                            <h3 class="text-lg font-bold text-gray-800 mb-4">听众画像</h3>
+                            <!-- 添加听众 -->
+                            <div class="mb-4">
+                                <button class="w-full px-4 py-2 border border-dashed border-gray-300 rounded-lg text-gray-500 hover:border-primary hover:text-primary transition-colors mb-4">
+                                    <i class="fa-solid fa-plus mr-2"></i> 添加听众
+                                </button>
+                                <!-- 已添加听众 -->
+                                <div class="space-y-3">
+                                    <div class="flex items-center justify-between p-3 border border-gray-200 rounded-lg">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-10 h-10 rounded-full bg-gray-200 overflow-hidden">
+                                                <img src=数字人1.jpg alt="听众1" class="w-full h-full object-cover">
+                                            </div>
+                                            <div>
+                                                <p class="font-medium">张总（高管）</p>
+                                                <p class="text-xs text-gray-500">提问风格：关注战略</p>
+                                            </div>
+                                        </div>
+                                        <button class="text-gray-400 hover:text-warning">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </div>
+                                    <div class="flex items-center justify-between p-3 border border-gray-200 rounded-lg">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-10 h-10 rounded-full bg-gray-200 overflow-hidden">
+                                                <img src=数字人2.jpg alt="听众2" class="w-full h-full object-cover">
+                                            </div>
+                                            <div>
+                                                <p class="font-medium">李总监（财务）</p>
+                                                <p class="text-xs text-gray-500">提问风格：数据敏感</p>
+                                            </div>
+                                        </div>
+                                        <button class="text-gray-400 hover:text-warning">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </div>
+                                    <div class="flex items-center justify-between p-3 border border-gray-200 rounded-lg">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-10 h-10 rounded-full bg-gray-200 overflow-hidden">
+                                                <img src=数字人3.jpg alt="听众2" class="w-full h-full object-cover">
+                                            </div>
+                                            <div>
+                                                <p class="font-medium">王经理（业务）</p>
+                                                <p class="text-xs text-gray-500">提问风格：关注执行细节</p>
+                                            </div>
+                                        </div>
+                                        <button class="text-gray-400 hover:text-warning">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 操作按钮 -->
+                    <div class="flex justify-end gap-4">
+                        <button class="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors" onclick="switchTab('basic')">
+                            上一步
+                        </button>
+                        <button class="px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors" onclick="switchTab('knowledge')">
+                            下一步：知识库 <i class="fa-solid fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 知识库标签页（默认隐藏） -->
+                <div class="tab-content hidden" id="knowledgeTab">
+                    <div class="bg-white rounded-xl shadow p-6 mb-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">知识库管理</h3>
+                        <!-- 上传区域 -->
+                        <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center mb-6 hover:border-primary transition-colors cursor-pointer">
+                            <i class="fa-solid fa-cloud-upload text-4xl text-gray-400 mb-3"></i>
+                            <p class="text-gray-600 mb-2">拖拽文件至此处上传，支持Excel、PDF、PPT格式</p>
+                            <p class="text-xs text-gray-400">单文件不超过200MB</p>
+                            <input type="file" multiple class="hidden" id="fileUpload">
+                            <button class="mt-4 px-4 py-2 bg-primary/10 text-primary rounded-lg hover:bg-primary/20 transition-colors" onclick="document.getElementById('fileUpload').click()">
+                                选择文件
+                            </button>
+                        </div>
+
+                        <!-- 已上传文件列表 -->
+                        <div>
+                            <h4 class="font-medium text-gray-700 mb-3">已上传文件</h4>
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between p-3 border border-gray-200 rounded-lg">
+                                    <div class="flex items-center gap-3">
+                                        <i class="fa-solid fa-file-excel text-green-500 text-xl"></i>
+                                        <div>
+                                            <p class="font-medium">2024年Q3业绩数据.xlsx</p>
+                                            <p class="text-xs text-gray-500">2.4MB · 2025-11-04</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-3">
+                                        <button class="text-primary text-sm hover:underline">预览</button>
+                                        <button class="text-gray-400 hover:text-warning">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between p-3 border border-gray-200 rounded-lg">
+                                    <div class="flex items-center gap-3">
+                                        <i class="fa-solid fa-file-pdf text-red-500 text-xl"></i>
+                                        <div>
+                                            <p class="font-medium">行业竞品分析报告.pdf</p>
+                                            <p class="text-xs text-gray-500">8.7MB · 2025-11-04</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-3">
+                                        <button class="text-primary text-sm hover:underline">预览</button>
+                                        <button class="text-gray-400 hover:text-warning">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 操作按钮 -->
+                    <div class="flex justify-end gap-4">
+                        <button class="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors" onclick="switchTab('person')">
+                            上一步
+                        </button>
+                        <a href="speech-generate.html" class="inline-block px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">
+                            完成配置，生成演讲稿 <i class="fa-solid fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧实时预览区（占30%，仅中大屏显示） -->
+            <div class="lg:w-3/10 hidden lg:block">
+                <div class="bg-white rounded-xl shadow p-6 sticky top-24">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">实时预览</h3>
+                    <!-- 场景信息 -->
+                    <div class="mb-6">
+                        <p class="text-sm text-gray-500 mb-1">当前场景</p>
+                        <p class="font-medium text-gray-800">工作汇报</p>
+                        <div class="h-px bg-gray-200 my-4"></div>
+                        <p class="text-sm text-gray-500 mb-1">演讲时长</p>
+                        <p class="font-medium text-gray-800">15分钟</p>
+                        <div class="h-px bg-gray-200 my-4"></div>
+                        <p class="text-sm text-gray-500 mb-1">已上传文件</p>
+                        <p class="font-medium text-gray-800">2个（Excel+PDF）</p>
+                    </div>
+
+                    <!-- 演讲者预览 -->
+                    <div class="mb-6">
+                        <p class="text-sm text-gray-500 mb-2">演讲者形象</p>
+                        <div class="w-24 h-24 rounded-full bg-gray-200 overflow-hidden mx-auto mb-3">
+                            <img src=数字人4.jpg alt="演讲者预览" class="w-full h-full object-cover">
+                        </div>
+                        <p class="text-center font-medium text-gray-800">中音男声 · 120字/分钟</p>
+                    </div>
+
+                    <!-- 听众预览 -->
+                    <div>
+                        <p class="text-sm text-gray-500 mb-2">听众列表</p>
+                        <div class="flex gap-2 justify-center">
+                            <div class="w-10 h-10 rounded-full bg-gray-200 overflow-hidden">
+                                <img src=数字人1.jpg alt="听众1" class="w-full h-full object-cover">
+                            </div>
+                            <div class="w-10 h-10 rounded-full bg-gray-200 overflow-hidden">
+                                <img src=数字人2.jpg alt="听众2" class="w-full h-full object-cover">
+                            </div>
+                            <div class="w-10 h-10 rounded-full bg-gray-200 overflow-hidden">
+                                <img src=数字人3.jpg alt="听众3" class="w-full h-full object-cover">
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-gray-800 text-white py-8">
+        <div class="container mx-auto px-4 text-center text-gray-400">
+            <p>© 2025 智能演讲助手 | 支持工作汇报、学术答辩、产品发布等场景</p>
+        </div>
+    </footer>
+
+    <!-- 标签页切换与移动端菜单交互 -->
+    <script>
+        // 移动端菜单
+        document.getElementById('menuBtn').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // 标签页切换
+        function switchTab(tabId) {
+            // 隐藏所有标签内容
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            // 显示目标标签内容
+            document.getElementById(`${tabId}Tab`).classList.remove('hidden');
+            // 重置所有标签按钮样式
+            document.querySelectorAll('#tabList button').forEach(el => el.classList.remove('tab-active'));
+            document.querySelectorAll('#tabList button').forEach(el => el.classList.add('text-gray-500', 'hover:text-gray-700'));
+            // 激活目标标签按钮
+            document.querySelector(`#tabList button[data-tab="${tabId}"]`).classList.add('tab-active');
+            document.querySelector(`#tabList button[data-tab="${tabId}"]`).classList.remove('text-gray-500', 'hover:text-gray-700');
+        }
+
+        // 标签页按钮点击事件
+        document.querySelectorAll('#tabList button').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const tabId = this.getAttribute('data-tab');
+                switchTab(tabId);
+            });
+        });
+
+        // 页面加载时根据URL参数切换场景（如：?type=academic）
+        window.onload = function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const sceneType = urlParams.get('type');
+            if (sceneType) {
+                const sceneText = sceneType === 'work' ? '工作汇报' : sceneType === 'academic' ? '学术答辩' : '产品发布';
+                document.querySelector('.lg\\:block .font-medium.text-gray-800').textContent = sceneText;
+            }
+        };
+    </script>
+</body>
+</html>

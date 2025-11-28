@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能演讲生成平台 - 首页</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        // 导航高亮当前页
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2A5F9C',
+                        secondary: '#4ECDC4',
+                        warning: '#FF6B6B',
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans SC', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .nav-active {
+                @apply bg-primary/10 text-primary border-l-4 border-primary;
+            }
+            .card-hover {
+                @apply transition-all duration-300 hover:shadow-lg hover:-translate-y-1;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- 顶部导航栏（固定） -->
+    <header class="fixed top-0 left-0 right-0 bg-white shadow-sm z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-microphone-lines text-primary text-2xl"></i>
+                <h1 class="text-xl font-bold text-gray-800">演伴AI</h1>
+            </div>
+            <nav class="hidden md:flex gap-6">
+                <a href="index.html" class="nav-active px-3 py-2 rounded-md font-medium">首页</a>
+                <a href="scene-config.html" class="text-gray-600 hover:text-primary px-3 py-2 rounded-md font-medium transition-colors">场景配置</a>
+                <a href="speech-generate.html" class="text-gray-600 hover:text-primary px-3 py-2 rounded-md font-medium transition-colors">演讲稿生成</a>
+                <a href="digital-human.html" class="text-gray-600 hover:text-primary px-3 py-2 rounded-md font-medium transition-colors">数字人设置</a>
+                <a href="demo.html" class="text-gray-600 hover:text-primary px-3 py-2 rounded-md font-medium transition-colors">互动演示</a>
+                <a href="output.html" class="text-gray-600 hover:text-primary px-3 py-2 rounded-md font-medium transition-colors">输出管理</a>
+            </nav>
+            <button class="md:hidden text-gray-600" id="menuBtn">
+                <i class="fa-solid fa-bars text-xl"></i>
+            </button>
+        </div>
+        <!-- 移动端菜单（默认隐藏） -->
+        <div class="md:hidden hidden bg-white border-t" id="mobileMenu">
+            <a href="index.html" class="block nav-active px-4 py-3">首页</a>
+            <a href="scene-config.html" class="block text-gray-600 hover:text-primary px-4 py-3 transition-colors">场景配置</a>
+            <a href="speech-generate.html" class="block text-gray-600 hover:text-primary px-4 py-3 transition-colors">演讲稿生成</a>
+            <a href="digital-human.html" class="block text-gray-600 hover:text-primary px-4 py-3 transition-colors">数字人设置</a>
+            <a href="demo.html" class="block text-gray-600 hover:text-primary px-4 py-3 transition-colors">互动演示</a>
+            <a href="output.html" class="block text-gray-600 hover:text-primary px-4 py-3 transition-colors">输出管理</a>
+        </div>
+    </header>
+
+    <!-- 主内容区（顶部留导航高度） -->
+    <main class="container mx-auto px-4 pt-24 pb-16">
+        <!-- 标题区 -->
+        <div class="text-center mb-12">
+            <h2 class="text-[clamp(1.8rem,4vw,2.5rem)] font-bold text-gray-800 mb-4">快速生成个性化演讲方案</h2>
+            <p class="text-gray-600 max-w-2xl mx-auto">配置场景、知识库与数字人，一键生成演讲稿并完成互动演示，支持视频留存回顾</p>
+        </div>
+
+        <!-- 场景选择卡片（核心入口） -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+            <!-- 工作汇报 -->
+            <div class="bg-white rounded-xl shadow p-6 card-hover">
+                <div class="w-14 h-14 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
+                    <i class="fa-solid fa-briefcase text-primary text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-2">工作汇报</h3>
+                <p class="text-gray-600 mb-6">适配数据展示、成果总结场景，突出逻辑与说服力</p>
+                <a href="scene-config.html?type=work" class="inline-block bg-primary text-white px-6 py-3 rounded-lg hover:bg-primary/90 transition-colors">
+                    开始配置 <i class="fa-solid fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+
+            <!-- 学术答辩 -->
+            <div class="bg-white rounded-xl shadow p-6 card-hover">
+                <div class="w-14 h-14 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
+                    <i class="fa-solid fa-graduation-cap text-primary text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-2">学术答辩</h3>
+                <p class="text-gray-600 mb-6">支持文献引用、理论论证，满足严谨性与专业性需求</p>
+                <a href="scene-config.html?type=academic" class="inline-block bg-primary text-white px-6 py-3 rounded-lg hover:bg-primary/90 transition-colors">
+                    开始配置 <i class="fa-solid fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+
+            <!-- 产品发布 -->
+            <div class="bg-white rounded-xl shadow p-6 card-hover">
+                <div class="w-14 h-14 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
+                    <i class="fa-solid fa-rocket text-primary text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-2">产品发布</h3>
+                <p class="text-gray-600 mb-6">侧重痛点解决、功能演示，增强感染力与用户共鸣</p>
+                <a href="scene-config.html?type=product" class="inline-block bg-primary text-white px-6 py-3 rounded-lg hover:bg-primary/90 transition-colors">
+                    开始配置 <i class="fa-solid fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- 知识库管理入口 -->
+        <div class="bg-white rounded-xl shadow p-6 md:p-8">
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                <div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">知识库管理</h3>
+                    <p class="text-gray-600">上传Excel、PDF等文件，系统自动解析关键数据与案例</p>
+                </div>
+                <a href="scene-config.html#knowledge" class="inline-block bg-white border-2 border-primary text-primary px-6 py-3 rounded-lg hover:bg-primary/5 transition-colors">
+                    管理知识库 <i class="fa-solid fa-folder-open ml-2"></i>
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-gray-800 text-white py-8">
+        <div class="container mx-auto px-4 text-center text-gray-400">
+            <p>© 2025 智能演讲助手 | 支持工作汇报、学术答辩、产品发布等场景</p>
+        </div>
+    </footer>
+
+    <!-- 移动端菜单交互 -->
+    <script>
+        document.getElementById('menuBtn').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            mobileMenu.classList.toggle('hidden');
+        });
+    </script>
+</body>
+</html>
