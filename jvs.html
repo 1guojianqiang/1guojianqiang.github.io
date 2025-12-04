@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.A.R.V.I.S 全息交互 Demo（带手部关键点）</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background: #000;
+            overflow: hidden;
+            color: #00ff00;
+        }
+
+        #container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        #video {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 240px;
+            height: 180px;
+            border: 2px solid #00ff00;
+            border-radius: 8px;
+            transform: scaleX(-1);
+            z-index: 10;
+        }
+
+        #holo-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+        }
+
+        #info {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 20;
+            font-size: 14px;
+            background: rgba(0,0,0,0.8);
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #00ff00;
+        }
+
+        .holo-effect {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 400px;
+            height: 400px;
+            border: 1px solid #00ff00;
+            border-radius: 50%;
+            box-shadow: 0 0 20px #00ff00, inset 0 0 20px #00ff00;
+            animation: pulse 2s infinite ease-in-out;
+            opacity: 0.3;
+        }
+
+        @keyframes pulse {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 0.3; }
+            50% { transform: translate(-50%, -50%) scale(1.05); opacity: 0.5; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 0.3; }
+        }
+    </style>
+    <!-- Three.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+    <!-- Mediapipe Hands CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1646424915/hands.min.js"></script>
+</head>
+<body>
+    <div id="container">
+        <div id="holo-container"></div>
+        <video id="video" autoplay muted playsinline></video>
+        <div id="info">
+            <p>🤚 手势控制：</p>
+            <p>• 单手指移动：全息投影旋转</p>
+            <p>• 双指开合：全息投影缩放</p>
+            <p>• 手掌张开：重置位置</p>
+            <p>💡 提示：手部关键点已显示（绿色点+连接线）</p>
+        </div>
+        <div class="holo-effect"></div>
+        <div class="holo-effect" style="width: 350px; height: 350px; animation-delay: 0.5s;"></div>
+        <div class="holo-effect" style="width: 300px; height: 300px; animation-delay: 1s;"></div>
+    </div>
+
+    <script>
+        // 1. 初始化Three.js场景
+        let scene, camera, renderer, jarvisModel;
+        let holoScale = 1.0;
+        let holoRotation = { x: 0, y: 0, z: 0 };
+        let lastHandPosition = { x: 0, y: 0 };
+        let isTwoFingers = false;
+        let fingerDistance = 0;
+
+        // 新增：存储手部关键点和连接线的Three.js对象
+        let handPoints = [];  // 关键点模型数组（21个点）
+        let handLines = [];   // 连接线模型数组
+
+        function initThreeJS() {
+            // 创建场景
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x000000);
+            scene.fog = new THREE.Fog(0x000000, 10, 50);
+
+            // 创建相机
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 5;
+
+            // 创建渲染器
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            renderer.shadowMap.enabled = true;
+            document.getElementById('holo-container').appendChild(renderer.domElement);
+
+            // 添加全息光源
+            const ambientLight = new THREE.AmbientLight(0x00ff00, 0.5);
+            scene.add(ambientLight);
+
+            const pointLight = new THREE.PointLight(0x00ff00, 1, 100);
+            pointLight.position.set(0, 0, 5);
+            pointLight.castShadow = true;
+            scene.add(pointLight);
+
+            // 创建贾维斯全息模型
+            createJarvisModel();
+
+            // 新增：初始化手部关键点和连接线
+            initHandVisualization();
+
+            // 窗口自适应
+            window.addEventListener('resize', onWindowResize);
+
+            // 动画循环
+            animate();
+        }
+
+        // 2. 创建贾维斯全息模型
+        function createJarvisModel() {
+            // 基础球体（全息投影主体）
+            const geometry = new THREE.SphereGeometry(1.5, 32, 32);
+            
+            // 全息材质
+            const material = new THREE.MeshPhongMaterial({
+                color: 0x00ff00,
+                transparent: true,
+                opacity: 0.7,
+                wireframe: true,
+                emissive: 0x00ff00,
+                emissiveIntensity: 0.8
+            });
+
+            jarvisModel = new THREE.Mesh(geometry, material);
+            scene.add(jarvisModel);
+
+            // 添加贾维斯文字纹理
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#00ff00';
+            ctx.font = '40px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('J.A.R.V.I.S', canvas.width / 2, canvas.height / 2);
+
+            const texture = new THREE.CanvasTexture(canvas);
+            const textMaterial = new THREE.SpriteMaterial({ 
+                map: texture,
+                transparent: true,
+                opacity: 0.9,
+                color: 0x00ff00
+            });
+            const textSprite = new THREE.Sprite(textMaterial);
+            textSprite.scale.set(3, 1, 1);
+            textSprite.position.y = 2;
+            jarvisModel.add(textSprite);
+
+            // 添加网格线框效果
+            const wireframe = new THREE.WireframeGeometry(geometry);
+            const line = new THREE.LineSegments(wireframe, new THREE.LineBasicMaterial({
+                color: 0x00ff00,
+                transparent: true,
+                opacity: 0.5
+            }));
+            jarvisModel.add(line);
+        }
+
+        // 新增：初始化手部关键点和连接线的3D模型
+        function initHandVisualization() {
+            // 创建21个关键点（Mediapipe手部关键点共21个）
+            const pointGeometry = new THREE.SphereGeometry(0.05, 16, 16);
+            const pointMaterial = new THREE.MeshBasicMaterial({ 
+                color: 0x00ff00,
+                transparent: true,
+                opacity: 0.9
+            });
+
+            for (let i = 0; i < 21; i++) {
+                const point = new THREE.Mesh(pointGeometry, pointMaterial);
+                point.visible = false;  // 初始隐藏
+                scene.add(point);
+                handPoints.push(point);
+            }
+
+            // 定义手部关键点连接线（根据Mediapipe官方骨骼连接关系）
+            const connections = [
+                [0, 1], [1, 2], [2, 3], [3, 4],  // 拇指
+                [0, 5], [5, 6], [6, 7], [7, 8],  // 食指
+                [0, 9], [9, 10], [10, 11], [11, 12],  // 中指
+                [0, 13], [13, 14], [14, 15], [15, 16],  // 无名指
+                [0, 17], [17, 18], [18, 19], [19, 20]   // 小指
+            ];
+
+            // 创建连接线
+            const lineGeometry = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(0, 0, 0),
+                new THREE.Vector3(0, 0, 0)
+            ]);
+            const lineMaterial = new THREE.LineBasicMaterial({
+                color: 0x00ff00,
+                transparent: true,
+                opacity: 0.6,
+                linewidth: 2
+            });
+
+            for (let i = 0; i < connections.length; i++) {
+                const line = new THREE.Line(lineGeometry.clone(), lineMaterial);
+                line.visible = false;  // 初始隐藏
+                scene.add(line);
+                handLines.push({
+                    line: line,
+                    indices: connections[i]  // 记录连接的两个关键点索引
+                });
+            }
+        }
+
+        // 3. 动画循环
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            // 自动缓慢旋转（无手势时）
+            if (!lastHandPosition.x && !lastHandPosition.y) {
+                jarvisModel.rotation.y += 0.005;
+            } else {
+                jarvisModel.rotation.x = holoRotation.x;
+                jarvisModel.rotation.y = holoRotation.y;
+            }
+
+            // 应用缩放
+            jarvisModel.scale.set(holoScale, holoScale, holoScale);
+
+            // 全息呼吸效果
+            const time = Date.now() * 0.001;
+            jarvisModel.material.emissiveIntensity = 0.8 + Math.sin(time) * 0.2;
+
+            renderer.render(scene, camera);
+        }
+
+        // 4. 窗口自适应
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        // 5. 初始化Mediapipe手部追踪
+        function initMediapipeHands() {
+            const videoElement = document.getElementById('video');
+            const hands = new Hands({
+                //locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1646424915/${file}`
+                locateFile: (file) => `./mediapipe/${file}`
+            });
+
+            // 配置手部追踪
+            hands.setOptions({
+                maxNumHands: 1,
+                modelComplexity: 1,
+                minDetectionConfidence: 0.7,
+                minTrackingConfidence: 0.7
+            });
+
+            // 手部检测回调
+            hands.onResults(onHandsResults);
+
+            // 原生API初始化摄像头（不依赖camera_utils）
+            async function startCamera() {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({
+                        video: { width: 640, height: 480, facingMode: "user" }
+                    });
+                    videoElement.srcObject = stream;
+                    
+                    videoElement.onloadedmetadata = () => {
+                        const processFrame = async () => {
+                            if (videoElement.readyState === videoElement.HAVE_ENOUGH_DATA) {
+                                await hands.send({ image: videoElement });
+                            }
+                            requestAnimationFrame(processFrame);
+                        };
+                        processFrame();
+                    };
+                } catch (err) {
+                    console.error("摄像头访问失败：", err);
+                    alert("请允许摄像头权限以运行Demo！");
+                }
+            }
+
+            startCamera();
+        }
+
+        // 6. 手部追踪结果处理（新增关键点更新逻辑）
+        function onHandsResults(results) {
+            // 隐藏所有关键点和连接线（默认状态）
+            handPoints.forEach(point => point.visible = false);
+            handLines.forEach(item => item.line.visible = false);
+
+            if (!results.multiHandLandmarks) {
+                // 无手部检测时重置
+                lastHandPosition = { x: 0, y: 0 };
+                isTwoFingers = false;
+                return;
+            }
+
+            // 获取第一只手的关键点（21个点）
+            const handLandmarks = results.multiHandLandmarks[0];
+            
+            // 新增：更新手部关键点位置
+            updateHandVisualization(handLandmarks);
+
+            // 关键点索引：0=手腕，8=食指尖，12=中指尖，20=小指尖
+            const indexFinger = handLandmarks[8];
+            const middleFinger = handLandmarks[12];
+            const palmBase = handLandmarks[0];
+            const pinkyFinger = handLandmarks[20];
+
+            // 计算手指距离（判断双指）
+            fingerDistance = getDistance(indexFinger, middleFinger);
+            isTwoFingers = fingerDistance > 0.05;
+
+            // 手掌张开检测（重置）
+            const palmOpen = getDistance(palmBase, pinkyFinger) > 0.15;
+            if (palmOpen) {
+                resetHoloPosition();
+                return;
+            }
+
+            // 单手指控制旋转
+            if (!isTwoFingers) {
+                // 将手指坐标转换为屏幕坐标
+                const currentX = indexFinger.x * window.innerWidth;
+                const currentY = indexFinger.y * window.innerHeight;
+
+                // 计算移动增量
+                if (lastHandPosition.x && lastHandPosition.y) {
+                    const deltaX = (currentX - lastHandPosition.x) * 0.01;
+                    const deltaY = (currentY - lastHandPosition.y) * 0.01;
+                    
+                    holoRotation.y += deltaX;
+                    holoRotation.x += deltaY;
+                }
+
+                lastHandPosition = { x: currentX, y: currentY };
+            } 
+            // 双指控制缩放
+            else {
+                const baseDistance = 0.1; // 基准距离
+                holoScale = Math.max(0.5, Math.min(2.0, fingerDistance / baseDistance));
+                lastHandPosition = { x: 0, y: 0 }; // 停止旋转
+            }
+        }
+
+        // 新增：更新手部关键点和连接线的3D位置
+        function updateHandVisualization(landmarks) {
+            // 缩放因子（让关键点在场景中更明显）
+            const scale = 5;
+            
+            // 更新每个关键点的位置
+            landmarks.forEach((landmark, index) => {
+                // Mediapipe的坐标是标准化的（0-1），需要转换为Three.js的3D坐标
+                // y轴反转（因为屏幕坐标系y向下，3D坐标系y向上）
+                const x = (landmark.x - 0.5) * scale;  // 居中处理
+                const y = -(landmark.y - 0.5) * scale; // 反转y轴
+                const z = -landmark.z * scale;         // z轴深度反转（让手部更自然）
+
+                // 更新关键点位置并显示
+                handPoints[index].position.set(x, y, z);
+                handPoints[index].visible = true;
+            });
+
+            // 更新连接线（根据两个关键点的位置）
+            handLines.forEach(item => {
+                const [index1, index2] = item.indices;
+                const point1 = handPoints[index1].position;
+                const point2 = handPoints[index2].position;
+
+                // 更新线段的两个端点
+                item.line.geometry.setFromPoints([point1, point2]);
+                item.line.visible = true;
+            });
+        }
+
+        // 7. 辅助函数：计算两点距离
+        function getDistance(point1, point2) {
+            const dx = point1.x - point2.x;
+            const dy = point1.y - point2.y;
+            const dz = point1.z - point2.z;
+            return Math.sqrt(dx*dx + dy*dy + dz*dz);
+        }
+
+        // 8. 重置全息投影位置
+        function resetHoloPosition() {
+            holoRotation = { x: 0, y: 0, z: 0 };
+            holoScale = 1.0;
+            lastHandPosition = { x: 0, y: 0 };
+            isTwoFingers = false;
+        }
+
+        // 9. 初始化应用
+        window.addEventListener('load', () => {
+            initThreeJS();
+            initMediapipeHands();
+        });
+    </script>
+</body>
+</html>
